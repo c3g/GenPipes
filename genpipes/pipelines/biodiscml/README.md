@@ -6,11 +6,13 @@
   - [Input files](#input-files)
   - [Configuration](#configuration)
   - [Output files](#output-files)
+  - [Example](#example)
+  - [References](#references)
   - [Usage](#usage)
   - [biomarker_discovery](#biomarker_discovery)
-  - [report](#report)
+  - [best_model](#best_model)
+  - [biodiscml_report](#biodiscml_report)
   - [log_report](#log_report)
-  - [References](#references)
 
 <!-- END doctoc generated TOC please keep comment here to allow auto update -->
 
@@ -82,8 +84,8 @@ BioDiscML is normally driven by a `config.conf` file. The pipeline generates it 
 | --- | --- | --- |
 | `class_column_name` | `classificationClassName` | Name of the class column built from the design file (`control`/`case`) |
 | `sampling` | `sampling` | Split the data into a train set (2/3) and a test set (1/3) before training |
-| `number_of_best_models` | `numberOfBestModels` | Number of models retained by `-bestmodel` |
-| `number_of_best_models_sorting_metric` | `numberOfBestModelsSortingMetric` | Metric used to rank and retain the models (default `AVG_MCC`; any column of the results file, see [Output files](#output-files)) |
+| `number_of_best_models` | `numberOfBestModels` | Number of models retained by `best_model` |
+| `number_of_best_models_sorting_metric` | `numberOfBestModelsSortingMetric` | Metric used to rank and retain the models (default `AVG_MCC`; any column of the results file) |
 | `cpus` | `cpus` | Number of threads used by BioDiscML; keep equal to `[biomarker_discovery] cluster_cpu` |
 | `seed` | `seed` | Seed of BioDiscML's random number generators (default `1`): the same data, configuration and seed give the same results |
 | `other_options` | any | Extra `key=value` lines appended verbatim to `config.conf` (one per line) |
@@ -104,24 +106,9 @@ other_options=
   ccmd=trees.J48, MCC, top10
 ```
 
-`ram` sets the Java maximum heap (`-Xmx`); it must stay below `[biomarker_discovery] cluster_mem`, since
-the Java 8 build used by BioDiscML does not detect the job's memory limit by itself.
-
-BioDiscML's full training (about 7,200 classifier/feature search combinations) can take many hours, or
-days, on large matrices: adjust `[biomarker_discovery] cluster_walltime`, `cluster_cpu` and `cluster_mem` to the
-size of the data. As an indication:
-
-| Dataset | Full training |
-| --- | --- |
-| 8 samples x 50 features | ~1 h 15 min on 8 CPUs |
-| 62 samples x 2,000 features | several days (about 5,900 models trained in 4 days on 20 CPUs: a few classifiers, such as `rules.DTNB`, take hours per model) |
-
-For matrices with more than a few hundred features, pre-filter the features, or restrict the classifiers
-with `classificationFastWay` (see above).
-
-If training is interrupted (e.g. by the walltime), the models already trained are kept in
-`<contrast>_c.classification.results.csv`, and the best models can still be selected from them by
-running BioDiscML's `-bestmodel` on the existing results, then the `report` step (`-s 2`).
+`ram` sets the Java maximum heap (`-Xmx`); it must stay below the `cluster_mem` of the
+`[biomarker_discovery]` and `[best_model]` sections, since the Java 8 build used by BioDiscML does not
+detect the job's memory limit by itself.
 
 Output files
 ------------
@@ -153,9 +140,9 @@ For each contrast, the pipeline writes into `<contrast>/`:
 
   Each evaluation reports accuracy (`ACC`), AUC, AUPRC, sensitivity (`SEN`), specificity (`SPE`),
   Matthews correlation coefficient (`MCC`), mean absolute error (`MAE`) and balanced error rate (`BER`),
-  among others. Sensitivity, specificity, PPV, FDR, F-score and AUPRC are computed for the `case` class. See BioDiscML's
-  [readme](https://github.com/mickaelleclercq/BioDiscML/blob/master/readme.md#output-files) for the
-  complete list.
+  among others. Sensitivity, specificity, PPV, FDR, F-score and AUPRC are computed for the `case` class.
+  See BioDiscML's [readme](https://github.com/mickaelleclercq/BioDiscML/blob/master/readme.md#output-files)
+  for the complete list.
 - For each retained model, `<contrast>_d.<model>.*`:
   - `*details.txt`: detailed information about the model, its performance, full signature and correlated
     features;
@@ -163,11 +150,32 @@ For each contrast, the pipeline writes into `<contrast>/`:
     `all_features.csv` for train and test sets);
   - `*corrFeatures.csv`: the same, plus the features correlated with the signature;
   - `*.model`: the serialized Weka model, usable with BioDiscML's `-predict` mode on new data.
-- `<contrast>.bestmodel.done`: marks the end of the `biomarker_discovery` step.
-- `<contrast>.biodiscml_report.html`: the interactive HTML report (see [report](#report)).
+- `<contrast>.bestmodel.done`: marker file created at the end of the `best_model` step.
+- `<contrast>.biodiscml_report.html`: the interactive HTML report (see `biodiscml_report`).
 
-In the output directory itself, `log_report.<timestamp>.tsv` summarizes every job of the run (see
-[log_report](#log_report)).
+In the output directory itself, `log_report.<timestamp>.tsv` summarizes every job of the run.
+
+Example
+-------
+
+```bash
+genpipes biodiscml \
+  --feature-matrix feature_matrix.tsv \
+  --design design.tsv \
+  -c $GENPIPES_INIS/biodiscml/biodiscml.base.ini $GENPIPES_INIS/common_ini/narval.ini \
+  -o biodiscml_output \
+  -g biodiscml_commands.sh
+bash biodiscml_commands.sh
+```
+
+References
+----------
+
+Leclercq M, Vittrant B, Martin-Magniette ML, Scott Boyer MP, Perin O, Bergeron A, Fradet Y, Droit A.
+Large-Scale Automatic Feature Selection for Biomarker Discovery in High-Dimensional OMICs Data.
+*Front Genet.* 2019;10:452. [doi:10.3389/fgene.2019.00452](https://doi.org/10.3389/fgene.2019.00452)
+([PMC6532608](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC6532608/))
+    
 
 Usage
 -----
@@ -183,15 +191,13 @@ usage: genpipes biodiscml [-h] [--clean] -c CONFIG [CONFIG ...]
                           [--wrap [WRAP]] --feature-matrix FEATURE_MATRIX
                           --design DESIGN_FILE [--contrasts CONTRASTS]
 
-For more documentation, visit our website: https://genpipes.readthedocs.io
-
 options:
   -h, --help            show this help message and exit
   --clean               create 'rm' commands for all job removable files in
                         the given step range, if they exist; if --clean is
                         set, --job-scheduler, --force options and job up-to-
                         date status are ignored (default: false)
-  -c, --config CONFIG [CONFIG ...]
+  -c CONFIG [CONFIG ...], --config CONFIG [CONFIG ...]
                         config INI-style list of files; config parameters are
                         overwritten based on files order
   --container {wrapper, singularity} <IMAGE PATH>
@@ -203,25 +209,26 @@ options:
                         Take the mem input in the ini file and force to have a
                         minimum of mem_per_cpu by correcting the number of cpu
                         (default: None)
-  --genpipes_file, -g GENPIPES_FILE
+  --genpipes_file GENPIPES_FILE, -g GENPIPES_FILE
                         Command file output path. This is the command used to
                         process the data, or said otherwise, this command will
                         "run the Genpipes pipeline". Will be redirected to
                         stdout if the option is not provided.
-  -j, --job-scheduler {pbs,batch,daemon,slurm}
+  -j {pbs,batch,daemon,slurm}, --job-scheduler {pbs,batch,daemon,slurm}
                         job scheduler type (default: slurm)
   --json-pt             create JSON file for project_tracking database
                         ingestion (default: false i.e. JSON file will NOT be
                         created)
-  -l, --log {debug,info,warning,error,critical}
+  -l {debug,info,warning,error,critical}, --log {debug,info,warning,error,critical}
                         log level (default: info)
-  -o, --output-dir OUTPUT_DIR
+  -o OUTPUT_DIR, --output-dir OUTPUT_DIR
                         output directory (default: current)
   --sanity-check        run the pipeline in `sanity check mode` to verify that
                         all the input files needed for the pipeline to run are
                         available on the system (default: false)
-  -s, --steps STEPS     step range e.g. '1-5', '3,6,7', '2,4-8'
-  --wrap [WRAP]         Path to the genpipes cvmfs wrapper script. Default is
+  -s STEPS, --steps STEPS
+                        step range e.g. '1-5', '3,6,7', '2,4-8'
+  --wrap [WRAP]         Path to the genpipes cvmfs wrapper script. Default is 
                         genpipes/ressources/container/bin/container_wrapper.sh
                         . This is a convenience option for using genpipes in a
                         container
@@ -242,20 +249,9 @@ Steps:
 
 Protocol biodiscml
 1 biomarker_discovery
-2 report
-3 log_report
-```
-
-Example:
-
-```bash
-genpipes biodiscml \
-  --feature-matrix feature_matrix.tsv \
-  --design design.tsv \
-  -c $GENPIPES_INIS/biodiscml/biodiscml.base.ini $GENPIPES_INIS/common_ini/narval.ini \
-  -o biodiscml_output \
-  -g biodiscml_commands.sh
-bash biodiscml_commands.sh
+2 best_model
+3 biodiscml_report
+4 log_report
 ```
 
 biomarker_discovery 
@@ -263,11 +259,42 @@ biomarker_discovery
  
 For each requested contrast, reformats the feature matrix and design file into a BioDiscML
 training file (samples x features, with a class column built from the design file's 1/2 coding),
-generates a BioDiscML config.conf, trains models across BioDiscML's classifiers, then selects the
-best model(s) based on the sorting metric configured in the [biodiscml] ini section.
+generates a BioDiscML config.conf and trains models across BioDiscML's classifiers. Every trained
+model is appended to `<contrast>_c.classification.results.csv` as soon as it is evaluated.
 
-report 
-------
+BioDiscML's full training (about 7,200 classifier/feature search combinations) can take many hours,
+or days, on large matrices. The best models are usually found early: on a 62 samples x 2,000
+features dataset, ~99% of the models were trained in the first 10% of the total runtime, the rest
+being a few slow classifiers (e.g. `rules.DTNB`, hours per model) that did not improve the top
+models. With 8 CPUs, ~85% of the models were trained in 24 h, with essentially the same best models.
+
+The default walltime (24 h) is therefore meant to cover most of the search, not all of it. If the
+training is stopped by the walltime, the models already trained are kept, and the next steps can be
+run on them with `-s 2-3`. To train longer, e.g. on larger datasets, raise the walltime with a
+custom ini file given after the base ini:
+
+```ini
+[biomarker_discovery]
+cluster_walltime=72:00:00
+```
+
+To train faster, pre-filter the features, or restrict the classifiers with `classificationFastWay`
+(see Configuration).
+
+best_model 
+----------
+ 
+For each contrast, selects the best model(s) among those trained by `biomarker_discovery`, ranked by
+the `number_of_best_models_sorting_metric` of the `[biodiscml]` ini section, and writes their
+signature and feature files (`<contrast>_d.<model>.*`). It also works on the models of an
+interrupted training (`-s 2-3`).
+
+The `_d` files are named after the selected models, which are only known after training, so the step
+creates a marker file, `<contrast>.bestmodel.done`, once it has finished: the `biodiscml_report` step
+depends on it.
+
+biodiscml_report 
+----------------
  
 For each contrast, renders a self-contained interactive HTML report from the BioDiscML outputs
 (`<contrast>.biodiscml_report.html`): ranked model leaderboard with the model(s) retained by
@@ -276,17 +303,11 @@ hierarchically clustered heatmap, the confusion matrix and per-feature boxplots.
 dependency: Plotly is embedded, the file opens in any browser.
 
 The report is rendered from a Jupyter notebook bundled with the pipeline
-(`biodiscml_report.ipynb`); set `report_notebook` in the `[biodiscml]` ini section to use a custom one.
+(`biodiscml_report.ipynb`); set `report_notebook` in the `[biodiscml_report]` ini section to use a
+custom one.
 
 log_report 
 ----------
  
 Generate genpipes log_report after all jobs have completed or failed.
 
-References
-----------
-
-Leclercq M, Vittrant B, Martin-Magniette ML, Scott Boyer MP, Perin O, Bergeron A, Fradet Y, Droit A.
-Large-Scale Automatic Feature Selection for Biomarker Discovery in High-Dimensional OMICs Data.
-*Front Genet.* 2019;10:452. [doi:10.3389/fgene.2019.00452](https://doi.org/10.3389/fgene.2019.00452)
-([PMC6532608](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC6532608/))
