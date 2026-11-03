@@ -242,7 +242,8 @@ def report(
     project_name,
     notebook,
     sentinel,
-    output_html
+    output_html,
+    ini_section='biodiscml_report'
     ):
     """
     Render the self-contained interactive HTML report for a completed
@@ -265,8 +266,8 @@ def report(
         [output_html],
         [
             # The report module declares its Python as a prereq, so load it first.
-            ['biodiscml', 'module_python_report_base'],
-            ['biodiscml', 'module_python_report']
+            [ini_section, 'module_python'],
+            [ini_section, 'module_biodiscml_report']
         ],
         command="""\
 BIODISCML_OUTPUT_DIR=$(cd {work_dir} && pwd) \\

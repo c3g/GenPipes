@@ -32,7 +32,7 @@ from ...bfx import bash_cmd as bash
 from ...bfx import biodiscml
 from ..common import GenPipesPipeline
 
-# Notebook bundled with the pipeline; override with `report_notebook` in the [biodiscml] ini section.
+# Notebook bundled with the pipeline; override with `report_notebook` in the [biodiscml_report] ini section.
 DEFAULT_REPORT_NOTEBOOK = os.path.join(os.path.dirname(os.path.abspath(__file__)), "biodiscml_report.ipynb")
 
 
@@ -178,7 +178,7 @@ Added as part of CFI Innovation Fund 2025 project #45950, Activity 1.4 ("New ML 
 
         return jobs
 
-    def report(self):
+    def biodiscml_report(self):
         """
         For each contrast, renders a self-contained interactive HTML report from the BioDiscML outputs
         (`<contrast>.biodiscml_report.html`): ranked model leaderboard with the model(s) retained by
@@ -186,7 +186,7 @@ Added as part of CFI Innovation Fund 2025 project #45950, Activity 1.4 ("New ML 
         hierarchically clustered heatmap, the confusion matrix and per-feature boxplots. No external
         dependency: Plotly is embedded, the file opens in any browser.
         """
-        notebook = global_conf.global_get('biodiscml', 'report_notebook', required=False) or DEFAULT_REPORT_NOTEBOOK
+        notebook = global_conf.global_get('biodiscml_report', 'report_notebook', required=False) or DEFAULT_REPORT_NOTEBOOK
 
         jobs = []
         for contrast in self.contrasts:
@@ -202,10 +202,11 @@ Added as part of CFI Innovation Fund 2025 project #45950, Activity 1.4 ("New ML 
                             contrast,
                             notebook,
                             sentinel,
-                            report_html
+                            report_html,
+                            ini_section='biodiscml_report'
                         )
                     ],
-                    name=f"report.{contrast}"
+                    name=f"biodiscml_report.{contrast}"
                 )
             )
 
@@ -219,7 +220,7 @@ Added as part of CFI Innovation Fund 2025 project #45950, Activity 1.4 ("New ML 
             "biodiscml": [
                 self.biomarker_discovery,
                 self.best_model,
-                self.report,
+                self.biodiscml_report,
                 self.log_report
             ]
         }

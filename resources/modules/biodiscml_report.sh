@@ -29,7 +29,7 @@ PYTHON_SHORT_VERSION=${PYTHON_VERSION%.*}
 # from PyPI.
 ARCHIVE=nbconvert-7.17.1.tar.gz
 ARCHIVE_URL=https://github.com/jupyter/nbconvert/archive/refs/tags/v7.17.1.tar.gz
-PACKAGES="numpy==2.4.6 pandas==3.0.6 scipy==1.17.1 scikit-learn==1.9.1 plotly==7.1.0 jupyter==1.1.1 nbconvert==7.17.1"
+PACKAGES="numpy==2.4.6 pandas==3.0.6 scipy==1.17.1 scikit-learn==1.9.1 plotly==7.1.0 nbconvert==7.17.1 ipykernel==7.4.0"
 
 build() {
   cd $INSTALL_DOWNLOAD
@@ -60,7 +60,7 @@ module_file() {
 echo "\
 #%Module1.0
 proc ModulesHelp { } {
-  puts stderr \"\tMUGQIC - $SOFTWARE : Python environment (jupyter/plotly/scipy/scikit-learn) for the biodiscml pipeline's report step\"
+  puts stderr \"\tMUGQIC - $SOFTWARE : Python environment (nbconvert/plotly/scipy/scikit-learn) for the biodiscml pipeline's report step\"
 }
 module-whatis \"$SOFTWARE\"
 
