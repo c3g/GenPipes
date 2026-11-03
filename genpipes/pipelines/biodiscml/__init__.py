@@ -120,9 +120,7 @@ Added as part of CFI Innovation Fund 2025 project #45950, Activity 1.4 ("New ML 
             contrast_directory = os.path.join(self.output_dir, contrast)
             train_file = os.path.join(contrast_directory, f"{contrast}.biodiscml_input.csv")
             config_file = os.path.join(contrast_directory, "config.conf")
-            # BioDiscML (v1.8.14, v1.9) always inserts ".classification." for
-            # doClassification=true runs, regardless of outputDir (see
-            # bfx.biodiscml.config's docstring) -- confirmed by running it.
+            # BioDiscML always inserts ".classification." for doClassification=true runs
             results_file = os.path.join(contrast_directory, f"{contrast}_c.classification.results.csv")
             sentinel = os.path.join(contrast_directory, f"{contrast}.bestmodel.done")
             report_html = os.path.join(contrast_directory, f"{contrast}.biodiscml_report.html")
@@ -144,13 +142,11 @@ Added as part of CFI Innovation Fund 2025 project #45950, Activity 1.4 ("New ML 
                             config_file
                         ),
                         biodiscml.train(
-                            contrast_directory,
                             config_file,
                             train_file,
                             [results_file]
                         ),
                         biodiscml.best_model(
-                            contrast_directory,
                             config_file,
                             results_file,
                             sentinel

@@ -118,14 +118,10 @@ def config(
     the sensitivity, specificity, PPV, FDR, F-score and AUPRC reported by
     BioDiscML (>= 1.9) are those of the case class.
 
-    Note: BioDiscML (checked against v1.8.14 and v1.9) does not actually honour the
-    ``outputDir`` config key for its main output files (``*_a.*``, ``*_b.*``,
-    ``*_c.*``, ``*_d.*`` -- confirmed by running it for real): it writes
-    them to the process' current working directory regardless. So
-    ``outputDir`` is deliberately left out of the generated config here;
-    ``work_dir`` is instead used by ``train``/``best_model`` to ``cd`` into
-    before invoking the jar, which is what actually controls where the
-    outputs land.
+    ``wd`` is set to ``work_dir``: BioDiscML writes all its output files
+    there, whatever the current directory. BioDiscML prefixes ``trainFile``
+    with ``wd``, so ``train_file`` (which must be in ``work_dir``) is given
+    relative to it.
     """
     class_column = global_conf.global_get('biodiscml', 'class_column_name')
     sampling = global_conf.global_get('biodiscml', 'sampling')
@@ -142,6 +138,7 @@ def config(
 mkdir -p {work_dir} && \\
 ( cat > {output_config} << CONF
 project={project_name}
+wd={work_dir}
 trainFile={train_file}
 excluded=sample
 sampling={sampling}
@@ -158,7 +155,7 @@ CONF
             work_dir=work_dir,
             output_config=output_config,
             project_name=project_name,
-            train_file=train_file,
+            train_file=os.path.relpath(train_file, work_dir),
             sampling=sampling,
             class_column=class_column,
             number_of_best_models=number_of_best_models,
@@ -171,7 +168,6 @@ CONF
 
 
 def train(
-    work_dir,
     config_file,
     train_file,
     outputs
@@ -181,10 +177,7 @@ def train(
     search and evaluation across the classifiers configured in
     ``config_file``. Produces the ``<project>_c.classification.results.csv``
     summary table used by ``best_model`` to extract the final signature(s).
-
-    Runs with ``work_dir`` as the current directory, since that -- not
-    ``outputDir`` in the config -- is what determines where BioDiscML
-    writes its output files (see ``config``'s docstring).
+    Output files are written to the ``wd`` set in ``config_file``.
     """
     return Job(
         [config_file, train_file],
@@ -194,11 +187,9 @@ def train(
             ['biodiscml', 'module_biodiscml']
         ],
         command="""\
-cd {work_dir} && \\
 java -Djava.io.tmpdir={tmp_dir} {java_other_options} -Xmx{ram} -jar $BIODISCML_JAR \\
   -config {config_file} \\
   -train""".format(
-            work_dir=work_dir,
             tmp_dir=global_conf.global_get('biodiscml', 'tmp_dir'),
             java_other_options=global_conf.global_get('biodiscml', 'java_other_options', required=False),
             ram=global_conf.global_get('biodiscml', 'ram'),
@@ -208,7 +199,6 @@ java -Djava.io.tmpdir={tmp_dir} {java_other_options} -Xmx{ram} -jar $BIODISCML_J
 
 
 def best_model(
-    work_dir,
     config_file,
     results_file,
     sentinel
@@ -218,7 +208,7 @@ def best_model(
     according to the sorting metric configured in ``config_file``, and
     generate the corresponding signature/feature reports.
 
-    Runs with ``work_dir`` as the current directory (see ``train``). The
+    Output files are written to the ``wd`` set in ``config_file``. The
     per-model detail/feature/model files BioDiscML writes are named after
     the winning classifier and its hyperparameters, so their exact names
     cannot be predicted ahead of the run; ``sentinel`` is an empty marker
@@ -234,12 +224,10 @@ def best_model(
             ['biodiscml', 'module_biodiscml']
         ],
         command="""\
-cd {work_dir} && \\
 java -Djava.io.tmpdir={tmp_dir} {java_other_options} -Xmx{ram} -jar $BIODISCML_JAR \\
   -config {config_file} \\
   -bestmodel && \\
 touch {sentinel}""".format(
-            work_dir=work_dir,
             tmp_dir=global_conf.global_get('biodiscml', 'tmp_dir'),
             java_other_options=global_conf.global_get('biodiscml', 'java_other_options', required=False),
             ram=global_conf.global_get('biodiscml', 'ram'),
