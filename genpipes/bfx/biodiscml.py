@@ -204,17 +204,17 @@ def best_model(
     sentinel
     ):
     """
-    Select the best model(s) from a completed BioDiscML training run,
-    according to the sorting metric configured in ``config_file``, and
-    generate the corresponding signature/feature reports.
+    Select the best model(s) from a BioDiscML training run (complete or
+    interrupted), according to the sorting metric configured in
+    ``config_file``, and write their signature/feature files
+    (``<project>_d.<model>.*``) to the ``wd`` set in ``config_file``.
 
-    Output files are written to the ``wd`` set in ``config_file``. The
-    per-model detail/feature/model files BioDiscML writes are named after
-    the winning classifier and its hyperparameters, so their exact names
-    cannot be predicted ahead of the run; ``sentinel`` is an empty marker
-    file touched on completion so GenPipes has a stable dependency to
-    track. Validating this behaviour against real runs, and tightening the
-    declared outputs accordingly, is part of the Activity 1.4 workplan.
+    These files are named after the selected model and its hyperparameters
+    (e.g. ``<project>_d.misc.FLR_-R0.5_MCC_fb.all_features.csv``), which are
+    only known after training, so they can't be declared as job outputs.
+    ``sentinel`` (``<contrast>.bestmodel.done``) is a marker file created with
+    ``touch`` once ``-bestmodel`` has finished: it is declared as the output
+    instead, and the report step depends on it.
     """
     return Job(
         [config_file, results_file],
@@ -251,10 +251,12 @@ def report(
     ``notebook`` with nbconvert, with code cells hidden. The output has no
     external dependency (Plotly embedded, no CDN).
 
-    ``sentinel`` is the marker file touched by ``best_model``: the report
-    reads the results table and the per-model ``*_d.*features.csv`` files
-    written by ``-bestmodel``. The sorting metric is the same one used for
-    ``-bestmodel``, so the retained model(s) are highlighted consistently.
+    The report reads the results table and the ``<project>_d.*features.csv``
+    files written by ``-bestmodel``. Their names depend on the selected
+    models, so the job depends on ``sentinel`` instead, the marker file
+    created at the end of ``best_model`` (see ``best_model``). The sorting
+    metric is the same one used for ``-bestmodel``, so the retained model(s)
+    are highlighted consistently.
     """
     sorting_metric = global_conf.global_get('biodiscml', 'number_of_best_models_sorting_metric')
 

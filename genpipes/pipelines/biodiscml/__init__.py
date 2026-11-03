@@ -109,8 +109,7 @@ Added as part of CFI Innovation Fund 2025 project #45950, Activity 1.4 ("New ML 
         """
         For each requested contrast, reformats the feature matrix and design file into a BioDiscML
         training file (samples x features, with a class column built from the design file's 1/2 coding),
-        generates a BioDiscML config.conf, trains models across BioDiscML's classifiers, then selects the
-        best model(s) based on the sorting metric configured in the [biodiscml] ini section.
+        generates a BioDiscML config.conf and trains models across BioDiscML's classifiers.
         """
         feature_matrix = os.path.relpath(self.feature_matrix.name, self.output_dir)
         design_file = os.path.relpath(self.design_file.name, self.output_dir)
@@ -122,8 +121,6 @@ Added as part of CFI Innovation Fund 2025 project #45950, Activity 1.4 ("New ML 
             config_file = os.path.join(contrast_directory, "config.conf")
             # BioDiscML always inserts ".classification." for doClassification=true runs
             results_file = os.path.join(contrast_directory, f"{contrast}_c.classification.results.csv")
-            sentinel = os.path.join(contrast_directory, f"{contrast}.bestmodel.done")
-            report_html = os.path.join(contrast_directory, f"{contrast}.biodiscml_report.html")
 
             jobs.append(
                 concat_jobs(
@@ -145,14 +142,37 @@ Added as part of CFI Innovation Fund 2025 project #45950, Activity 1.4 ("New ML 
                             config_file,
                             train_file,
                             [results_file]
-                        ),
+                        )
+                    ],
+                    name=f"biomarker_discovery.{contrast}"
+                )
+            )
+
+        return jobs
+
+    def best_model(self):
+        """
+        For each contrast, selects the best model(s) among those trained by `biomarker_discovery`, ranked by
+        the `number_of_best_models_sorting_metric` of the [biodiscml] ini section, and writes their signature
+        and feature files (`<contrast>_d.<model>.*`). It also works on the models of an interrupted training.
+        """
+        jobs = []
+        for contrast in self.contrasts:
+            contrast_directory = os.path.join(self.output_dir, contrast)
+            config_file = os.path.join(contrast_directory, "config.conf")
+            results_file = os.path.join(contrast_directory, f"{contrast}_c.classification.results.csv")
+            sentinel = os.path.join(contrast_directory, f"{contrast}.bestmodel.done")
+
+            jobs.append(
+                concat_jobs(
+                    [
                         biodiscml.best_model(
                             config_file,
                             results_file,
                             sentinel
                         )
                     ],
-                    name=f"biomarker_discovery.{contrast}"
+                    name=f"best_model.{contrast}"
                 )
             )
 
@@ -198,6 +218,7 @@ Added as part of CFI Innovation Fund 2025 project #45950, Activity 1.4 ("New ML 
         return {
             "biodiscml": [
                 self.biomarker_discovery,
+                self.best_model,
                 self.report,
                 self.log_report
             ]
