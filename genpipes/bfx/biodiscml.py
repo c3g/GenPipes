@@ -32,6 +32,7 @@ training file for a given contrast.
 
 # Python Standard Modules
 import os
+import shlex
 
 # GenPipes Modules
 from ..core.config import global_conf
@@ -243,6 +244,7 @@ def report(
     notebook,
     sentinel,
     output_html,
+    dataset_name="",
     ini_section='biodiscml_report'
     ):
     """
@@ -257,9 +259,12 @@ def report(
     models, so the job depends on ``sentinel`` instead, the marker file
     created at the end of ``best_model`` (see ``best_model``). The sorting
     metric is the same one used for ``-bestmodel``, so the retained model(s)
-    are highlighted consistently.
+    are highlighted consistently. ``dataset_name`` (the input matrix file
+    name, without extension) is the report title.
     """
     sorting_metric = global_conf.global_get('biodiscml', 'number_of_best_models_sorting_metric')
+    # Shown in the report header: the version is the last part of the module name (mugqic/BioDiscML/1.9)
+    biodiscml_version = global_conf.global_get('biodiscml', 'module_biodiscml').rsplit('/', 1)[-1]
 
     return Job(
         [sentinel],
@@ -273,6 +278,8 @@ def report(
 BIODISCML_OUTPUT_DIR=$(cd {work_dir} && pwd) \\
 PROJECT={project_name} \\
 SORT_METRIC={sorting_metric} \\
+BIODISCML_VERSION={biodiscml_version} \\
+DATASET_NAME={dataset_name} \\
 jupyter nbconvert --to html --execute --no-input \\
   --HTMLExporter.mathjax_url="" \\
   --HTMLExporter.require_js_url="" \\
@@ -281,6 +288,8 @@ jupyter nbconvert --to html --execute --no-input \\
             work_dir=work_dir,
             project_name=project_name,
             sorting_metric=sorting_metric,
+            biodiscml_version=biodiscml_version,
+            dataset_name=shlex.quote(dataset_name),
             output_name=os.path.basename(output_html),
             notebook=notebook
         )

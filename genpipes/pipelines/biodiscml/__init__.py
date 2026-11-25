@@ -376,6 +376,7 @@ Large-Scale Automatic Feature Selection for Biomarker Discovery in High-Dimensio
                             notebook,
                             sentinel,
                             report_html,
+                            dataset_name=os.path.splitext(os.path.basename(self.feature_matrix.name))[0],
                             ini_section='biodiscml_report'
                         )
                     ],
