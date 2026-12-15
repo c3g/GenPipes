@@ -24,6 +24,7 @@ PIPELINES = {
     "LongRead_DnaSeq": "LongRead DnaSeq pipeline",
     "MethylSeq": "MethylSeq pipeline",
     "Nanopore_CoVSeq": "Nanopore CoVSeq pipeline",
+    "Onco_WGTS": "Onco WGTS pipeline",
     "RnaSeq": "RnaSeq pipeline",
     "RnaSeq_DeNovo_Assembly": "RnaSeq DeNovo Assembly pipeline",
     "RnaSeq_Light": "RnaSeq Light pipeline",
