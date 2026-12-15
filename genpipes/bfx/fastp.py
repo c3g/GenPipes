@@ -17,8 +17,11 @@
 # along with GenPipes.  If not, see <http://www.gnu.org/licenses/>.
 ################################################################################
 
+# Python Standard Modules
+import os
+
 # MUGQIC Modules
-from ..core.config import global_conf
+from ..core.config import global_conf, _raise, SanitycheckError
 from ..core.job import Job
 
 def basic_qc(
@@ -111,6 +114,61 @@ fastp -V \\
             json = "  --json "              + output_json_path if output_json_path else "",
             html = "  --html "              + output_html_path if output_html_path else "",
         )
+    )
+
+def split_files(output_dir, prefix, nb_splits):
+    """
+    Names of the chunks written by split().
+    Returns:
+        list: one (read 1 FASTQ, read 2 FASTQ) tuple per chunk.
+    """
+    return [
+        (
+            os.path.join(output_dir, f"{i:04d}.{prefix}_R1.fastq.gz"),
+            os.path.join(output_dir, f"{i:04d}.{prefix}_R2.fastq.gz")
+        ) for i in range(1, nb_splits + 1)
+    ]
+
+def split(
+        input1,
+        input2,
+        output_dir,
+        prefix,
+        nb_splits,
+        ini_section='fastp_split'
+):
+    """
+    Split paired FASTQs into exactly nb_splits (2 to 999) chunks. Trimming and filtering are only controlled by
+    other_options in the ini: fastp trims and filters by default, they have to be disabled to keep all the reads.
+
+    When there are very few reads, fastp still writes all the chunks but the last ones are empty (0 byte) files.
+    """
+    if not 2 <= nb_splits <= 999:
+        _raise(SanitycheckError(f"Error: fastp can split into 2 to 999 files, not {nb_splits}!"))
+
+    output_prefix = os.path.join(output_dir, prefix)
+    outputs = [fastq for chunk in split_files(output_dir, prefix, nb_splits) for fastq in chunk]
+    json = f"{output_prefix}.fastp_split.json"
+    html = f"{output_prefix}.fastp_split.html"
+
+    return Job(
+        [input1, input2],
+        [*outputs, json, html],
+        module_entries=[
+            [ini_section, 'module_fastp']
+        ],
+        command=f"""\
+fastp {global_conf.global_get(ini_section, 'other_options', required=False)} \\
+  --split {nb_splits} \\
+  --split_prefix_digits 4 \\
+  --thread {global_conf.global_get(ini_section, 'threads', param_type='posint')} \\
+  --in1 {input1} \\
+  --in2 {input2} \\
+  --out1 {output_prefix}_R1.fastq.gz \\
+  --out2 {output_prefix}_R2.fastq.gz \\
+  --json {json} \\
+  --html {html}""",
+        removable_files=outputs
     )
 
 def parse_quality_thirty_metrics_pt(input_file):
