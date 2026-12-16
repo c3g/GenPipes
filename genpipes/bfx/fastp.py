@@ -138,10 +138,8 @@ def split(
         ini_section='fastp_split'
 ):
     """
-    Split paired FASTQs into exactly nb_splits (2 to 999) chunks. Trimming and filtering are only controlled by
-    other_options in the ini: fastp trims and filters by default, they have to be disabled to keep all the reads.
-
-    When there are very few reads, fastp still writes all the chunks but the last ones are empty (0 byte) files.
+    Split paired FASTQs into exactly nb_splits (2 to 999) chunks.
+    Trimming and filtering are only controlled byother_options in the ini
     """
     if not 2 <= nb_splits <= 999:
         _raise(SanitycheckError(f"Error: fastp can split into 2 to 999 files, not {nb_splits}!"))
