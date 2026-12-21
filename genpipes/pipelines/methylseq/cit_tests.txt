@@ -1,0 +1,5 @@
+# GenPipes CIT tests for methylseq, listed by `genpipes tools cit_tests`.
+# One test per line: <test name> <genpipes methylseq arguments after the -c ini files>
+# {testdata} = $MUGQIC_INSTALL_HOME/testdata, {pipelines} = the genpipes/pipelines folder.
+methylseq_bismark -r {testdata}/methylseq/readset.methylseq.txt -d {testdata}/methylseq/design.methylseq.txt
+methylseq_gembs -r {testdata}/methylseq/readset.methylseq.txt -d {testdata}/methylseq/design.methylseq.txt -t gembs

@@ -1,0 +1,13 @@
+# GenPipes CIT tests for dnaseq, listed by `genpipes tools cit_tests`.
+# One test per line: <test name> <genpipes dnaseq arguments after the -c ini files>
+# {testdata} = $MUGQIC_INSTALL_HOME/testdata, {pipelines} = the genpipes/pipelines folder.
+dnaseq_germline_snv -r {testdata}/dnaseq/readset.dnaseq.txt -t germline_snv --json-pt
+dnaseq_germline_snv_exome {pipelines}/dnaseq/dnaseq.exome.ini {pipelines}/dnaseq/cit.ini -r {testdata}/dnaseq/readset.dnaseq.txt -t germline_snv --json-pt
+dnaseq_somatic_tumor_only -r {testdata}/dnaseq/readset.somatic_tumor_only.txt -t somatic_tumor_only --json-pt
+dnaseq_germline_sv {pipelines}/dnaseq/dnaseq.sv.ini -r {testdata}/dnaseq/readset.dnaseq.txt -t germline_sv
+dnaseq_somatic_fastpass {pipelines}/dnaseq/dnaseq.cancer.ini {pipelines}/dnaseq/cit.ini -r {testdata}/dnaseq/readset.somatic_fastpass.txt -p {testdata}/dnaseq/pairs.somatic_fastpass.csv -t somatic_fastpass --json-pt
+dnaseq_somatic_ensemble {pipelines}/dnaseq/dnaseq.cancer.ini {pipelines}/dnaseq/cit.ini -r {testdata}/dnaseq/readset.somatic_ensemble.txt -p {testdata}/dnaseq/pairs.somatic_ensemble.csv -t somatic_ensemble --json-pt
+dnaseq_somatic_ensemble_exome {pipelines}/dnaseq/dnaseq.cancer.ini {pipelines}/dnaseq/dnaseq.exome.ini {pipelines}/dnaseq/cit.ini -r {testdata}/dnaseq/readset.somatic_ensemble.exome.b38.txt -p {testdata}/dnaseq/pairs.somatic_ensemble.csv -t somatic_ensemble --json-pt
+dnaseq_somatic_sv {pipelines}/dnaseq/dnaseq.cancer.ini {pipelines}/dnaseq/cit.ini -r {testdata}/dnaseq/readset.somatic_sv.txt -p {testdata}/dnaseq/pairs.somatic_sv.csv -t somatic_sv --json-pt
+dnaseq_somatic_ensemble_sv {pipelines}/dnaseq/dnaseq.cancer.ini {pipelines}/dnaseq/cit.ini -r {testdata}/dnaseq/readset.somatic_ensemble_sv.txt -p {testdata}/dnaseq/pairs.somatic_ensemble_sv.csv -t somatic_ensemble_sv --json-pt
+dnaseq_germline_high_cov {pipelines}/dnaseq/dnaseq.high_cov.ini {pipelines}/dnaseq/cit.ini -r {testdata}/dnaseq/readset.dnaseq.txt -t germline_high_cov --json-pt

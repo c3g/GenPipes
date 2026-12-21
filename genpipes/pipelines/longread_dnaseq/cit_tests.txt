@@ -1,0 +1,6 @@
+# GenPipes CIT tests for longread_dnaseq, listed by `genpipes tools cit_tests`.
+# One test per line: <test name> <genpipes longread_dnaseq arguments after the -c ini files>
+# {testdata} = $MUGQIC_INSTALL_HOME/testdata, {pipelines} = the genpipes/pipelines folder.
+longread_dnaseq_nanopore -r {testdata}/longread_dnaseq/readset.nanopore.txt -t nanopore
+longread_dnaseq_nanopore_paired_somatic {pipelines}/longread_dnaseq/longread_dnaseq.cancer.ini {pipelines}/longread_dnaseq/cit.ini -r {testdata}/longread_dnaseq/readset.nanopore_paired_somatic.txt -p {testdata}/longread_dnaseq/pairs.nanopore_paired_somatic.csv -t nanopore_paired_somatic
+longread_dnaseq_revio -r {testdata}/longread_dnaseq/readset.revio.txt -t revio

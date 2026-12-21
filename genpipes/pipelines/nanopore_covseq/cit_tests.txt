@@ -1,0 +1,5 @@
+# GenPipes CIT tests for nanopore_covseq, listed by `genpipes tools cit_tests`.
+# One test per line: <test name> <genpipes nanopore_covseq arguments after the -c ini files>
+# {testdata} = $MUGQIC_INSTALL_HOME/testdata, {pipelines} = the genpipes/pipelines folder.
+nanopore_covseq_default -r {testdata}/nanopore_covseq/readset.default.nanopore_covseq.txt
+nanopore_covseq_basecalling -r {testdata}/nanopore_covseq/readset.basecalling.nanopore_covseq.txt -t basecalling

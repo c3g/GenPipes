@@ -1,0 +1,4 @@
+# GenPipes CIT tests for rnaseq_light, listed by `genpipes tools cit_tests`.
+# One test per line: <test name> <genpipes rnaseq_light arguments after the -c ini files>
+# {testdata} = $MUGQIC_INSTALL_HOME/testdata, {pipelines} = the genpipes/pipelines folder.
+rnaseq_light -r {testdata}/rnaseq_light/readset.rnaseq.txt -d {testdata}/rnaseq_light/design.rnaseq.txt

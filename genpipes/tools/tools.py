@@ -21,6 +21,7 @@ import os
 import subprocess
 import sys
 
+from . import cit_tests
 from . import log_report
 from . import job2json_project_tracking
 from . import wizard 
@@ -91,6 +92,11 @@ def add_subcommands(parser):
     parser_get_wrapper = tools_subparsers.add_parser('get_wrapper', help='Get Genpipes In A Container image.')
     parser_get_wrapper.add_argument('--version', '-v', help=f"Version of the container to get. Default: {get_default_giac_version()}")
     parser_get_wrapper.set_defaults(func=run_get_wrapper)
+
+    # Create the parser for the "cit_tests" subcommand
+    parser_cit_tests = tools_subparsers.add_parser('cit_tests', help='List the CIT tests of every pipeline (pipelines/<pipeline>/cit_tests.txt).')
+    parser_cit_tests.add_argument('--check', action='store_true', help='Only check the test lists; exit 1 on a problem.')
+    parser_cit_tests.set_defaults(func=cit_tests.main)
 
     # Create the parser for the "validate_genpipes" subcommand
     parser_validate_genpipes = tools_subparsers.add_parser('validate_genpipes', help='Validate the genpipes Readset and Design files.')

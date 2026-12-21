@@ -1,0 +1,5 @@
+# GenPipes CIT tests for chipseq, listed by `genpipes tools cit_tests`.
+# One test per line: <test name> <genpipes chipseq arguments after the -c ini files>
+# {testdata} = $MUGQIC_INSTALL_HOME/testdata, {pipelines} = the genpipes/pipelines folder.
+chipseq_chipseq -r {testdata}/chipseq/readset.chipseq.txt -d {testdata}/chipseq/design.chipseq.txt -t chipseq
+chipseq_atacseq -r {testdata}/chipseq/readset.atacseq.txt -d {testdata}/chipseq/design.atacseq.txt -t atacseq
