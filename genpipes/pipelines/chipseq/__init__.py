@@ -1,5 +1,5 @@
 ################################################################################
-# Copyright (C) 2025 C3G, The Victor Phillip Dahdaleh Institute of Genomic Medicine at McGill University
+# Copyright (C) 2027 C3G, The Victor Phillip Dahdaleh Institute of Genomic Medicine at McGill University
 #
 # This file is part of GenPIpes.
 #
