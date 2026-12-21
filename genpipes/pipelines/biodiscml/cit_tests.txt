@@ -1,0 +1,4 @@
+# GenPipes CIT tests for biodiscml, listed by `genpipes tools cit_tests`.
+# One test per line: <test name> <genpipes biodiscml arguments after the -c ini files>
+# {testdata} = $MUGQIC_INSTALL_HOME/testdata, {pipelines} = the genpipes/pipelines folder.
+biodiscml --feature-matrix {testdata}/biodiscml/biodiscml.matrix.tsv --design {testdata}/biodiscml/biodiscml.design.tsv

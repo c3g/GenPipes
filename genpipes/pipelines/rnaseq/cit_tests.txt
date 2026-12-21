@@ -1,0 +1,6 @@
+# GenPipes CIT tests for rnaseq, listed by `genpipes tools cit_tests`.
+# One test per line: <test name> <genpipes rnaseq arguments after the -c ini files>
+# {testdata} = $MUGQIC_INSTALL_HOME/testdata, {pipelines} = the genpipes/pipelines folder.
+rnaseq_stringtie -r {testdata}/rnaseq/readset.rnaseq.txt -d {testdata}/rnaseq/design.rnaseq.txt -t stringtie -b {testdata}/rnaseq/batch.rnaseq.txt
+rnaseq_variants -r {testdata}/rnaseq/readset.rnaseq.txt -t variants
+rnaseq_cancer -r {testdata}/rnaseq/readset.rnaseq.cancer.txt -t cancer
